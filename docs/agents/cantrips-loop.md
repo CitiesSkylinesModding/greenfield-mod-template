@@ -2,7 +2,7 @@
 
 What the storage verbs translate to here, and which knowledge stores are enabled.
 Storage-touching skills read this doc instead of the plugin defaults.
-`/setup-cantrips-loop` wrote it; re-run that skill to change it.
+`/ca-setup-loop` wrote it; re-run that skill to change it.
 
 ## Storage backend
 
