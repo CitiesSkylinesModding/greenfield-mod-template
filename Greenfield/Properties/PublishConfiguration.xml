@@ -9,7 +9,7 @@ This is a long description.</LongDescription>
   <Tag Value="Code Mod" />
   <ForumLink Value="" />
   <ModVersion Value="1.0.0" />
-  <GameVersion Value="1.6.*" />
+  <GameVersion Value="1.7.*" />
   <ChangeLog>- First release.</ChangeLog>
   <AccessLevel Value="Public" />
 </Publish>
