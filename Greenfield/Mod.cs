@@ -48,6 +48,12 @@ public sealed class Mod : IMod {
   );
 
   public void OnLoad(UpdateSystem updateSystem) {
+    // While the game quits, a playset change that adds a code mod loads every mod again once the
+    // world is destroyed and the other mods disposed: there is nothing left to load into.
+    if (updateSystem.World is null) {
+      return;
+    }
+
     try {
       // Create the settings first: the locales derive the key bindings' strings from them.
       this.settingsValue = new Settings(this);
