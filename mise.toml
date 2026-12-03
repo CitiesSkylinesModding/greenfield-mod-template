@@ -9,6 +9,8 @@ min_version = { hard = "2026.11.0", soft = "2026.11.1" }
 
 [tools]
 bun = "1.4.4"
+# global.json pins the same SDK: mise installs every SDK into one shared root, where the newest
+# would win over this pin.
 dotnet = "10.0.403"
 oxipng = "10.2.1"
 
