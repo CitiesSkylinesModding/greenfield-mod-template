@@ -212,7 +212,7 @@ No CI: a build needs the game's own assemblies, and the component tests need its
 The entity counter is a mods-menu button that opens a panel from the game's own UI, showing the city's entity count and the simulation date. It exists to show how a setting, a Burst-compiled system, a UI system (the C# system owning the bindings), a binding, a panel, a key binding, the locales, and the tests on every layer connect.
 The setup can leave it out; to delete it later, remove these files:
 
-- `<Mod>/Systems/EntityCounterSystem.cs` and `<Mod>/Systems/EntityCounterUISystem.cs`
+- `<Mod>/Systems/EntityCounter*.cs`
 - `<Mod>/Utils/Writers/EntityCountValueWriter.cs`
 - `<Mod>/Scenarios/EntityCounterScenario.cs`
 - `<Mod>.Tests/Systems/EntityCounterSystemTests.cs` and `<Mod>.Tests/Utils/Writers/EntityCountValueWriterTests.cs`

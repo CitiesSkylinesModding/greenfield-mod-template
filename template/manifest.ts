@@ -174,6 +174,7 @@ const sampleSlice: Part = {
   title: 'Sample slice (the entity counter)',
   files: [
     'Greenfield/Systems/EntityCounterSystem.cs',
+    'Greenfield/Systems/EntityCounterSystem.Debug.cs',
     'Greenfield/Systems/EntityCounterUISystem.cs',
     'Greenfield/Utils/Writers/EntityCountValueWriter.cs',
     'Greenfield/Scenarios/EntityCounterScenario.cs',
