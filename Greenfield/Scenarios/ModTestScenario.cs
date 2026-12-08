@@ -2,12 +2,18 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Colossal;
+using Colossal.IO.AssetDatabase;
 using Colossal.Serialization.Entities;
 using Colossal.TestFramework;
 using Game;
+using Game.Assets;
 using Game.City;
+using Game.PSI.PdxSdk;
 using Game.SceneFlow;
 using Game.Simulation;
+using Game.UI;
+using Game.UI.Editor;
+using Game.UI.Menu;
 using Greenfield.Reflection;
 using JetBrains.Annotations;
 
@@ -41,8 +47,25 @@ internal abstract class ModTestScenario : TestScenario {
   /// </summary>
   private const int MostLoadEndFrames = 60;
 
+  /// <summary>
+  /// The most frames a scenario waits for a save to be written.
+  /// </summary>
+  private const int MostSaveFrames = 1200;
+
+  /// <summary>
+  /// The name of the map and of the city a scenario saves, deleted once it ends.
+  /// </summary>
+  private const string SaveName = $"{nameof(Greenfield)} scenario";
+
   // Counted by Check, reset before each test by ResetChecks.
   private int failedChecks;
+
+  // Set by the scenario's first save, for OnCleanup to put the main menu's Continue back and delete
+  // the saves.
+  private bool hasSaved;
+
+  // The save the main menu's Continue loaded before the scenario's first save took it over.
+  private SaveGameMetadata? userLastSave;
 
   protected ModTestScenario() {
     var dismissed = TestScenarioSystem.ConsumeErrorCount();
@@ -58,10 +81,33 @@ internal abstract class ModTestScenario : TestScenario {
   /// <summary>
   /// Returns to the main menu after a scenario that loaded a city or a map, for the next scenario
   /// to start from; the run's last scenario leaves its scene, to look at once the run ends.
+  /// After a scenario that saved, also points the main menu's Continue back at the player's own
+  /// last save, and deletes the scenario's saves.
   /// </summary>
   protected override async Task OnCleanup() {
+    if (this.hasSaved) {
+      var userState = GameManager.instance.settings.userState;
+
+      userState.lastSaveGameMetadata = this.userLastSave;
+      userState.ApplyAndSave();
+
+      // The launcher's own Continue, which every city save rewrites.
+      if (this.userLastSave?.target is {} info) {
+        Launcher.SaveLastSaveMetadata(info);
+      }
+      else {
+        Launcher.DeleteLastSaveMetadata();
+      }
+    }
+
     if (GameManager.instance.gameMode.IsGameOrEditor() && this.IsFollowed()) {
       await GameManager.instance.MainMenu();
+    }
+
+    // Once the main menu let go of the city loaded from them; the run's last scenario keeps its
+    // city open, which loses nothing, as when the game deletes a save it overwrites.
+    if (this.hasSaved) {
+      ModTestScenario.DeleteSaves();
     }
   }
 
@@ -71,10 +117,6 @@ internal abstract class ModTestScenario : TestScenario {
   /// The city starts in <paramref name="startingYear"/>, the current year by default.
   /// </summary>
   protected async Task StartNewCity(Hash128 map, string cityName, int? startingYear = null) {
-    // The load must start from the game's own loop: a load started from the caller of the scenario,
-    // the unity eval for one, holds the main thread the load needs.
-    await this.WaitFrames(2);
-
     // The new game screen sets the starting year, which a scenario's load does not: left at zero,
     // reading the city's date throws, for the game and every mod reading it.
     this.World.GetExistingSystemManaged<TimeSystem>().startingYear =
@@ -87,11 +129,84 @@ internal abstract class ModTestScenario : TestScenario {
     cityConfiguration.overrideThemeName = "European";
     cityConfiguration.overrideLeftHandTraffic = false;
 
-    if (!await GameManager.instance.Load(GameMode.Game, Purpose.NewGame, map)) {
-      throw new TestScenarioException($"The new city on map {map} did not load.");
+    await this.Load(GameMode.Game, Purpose.NewGame, map);
+  }
+
+  /// <summary>
+  /// Loads a map or a city, in the editor or in the game, and returns once its load has ended.
+  /// </summary>
+  protected async Task Load(GameMode mode, Purpose purpose, Hash128 asset) {
+    // The load must start from the game's own loop: a load started from the caller of the scenario,
+    // the unity eval for one, holds the main thread the load needs.
+    await this.WaitFrames(2);
+
+    if (!await GameManager.instance.Load(mode, purpose, asset)) {
+      throw new TestScenarioException($"{asset} did not load in {mode} mode for {purpose}.");
     }
 
     await this.EndLoad();
+  }
+
+  /// <summary>
+  /// Saves the map open in the editor, as its map panel saves a new one, and returns it.
+  /// </summary>
+  protected async Task<MapMetadata> SaveMap() {
+    this.RecordSave();
+
+    var map = new TaskCompletionSource<MapMetadata>();
+    var panel = this.World.GetExistingSystemManaged<MapPanelSystem>();
+
+    // The map panel brings the map's name and its settings up to date before it saves.
+    this.World.GetExistingSystemManaged<MapMetadataSystem>().Update();
+
+    // Awaited through the completion source, which the save calls back once it wrote the map.
+    _ = TaskManager.instance.EnqueueTask(
+      SaveHelpers.kSaveLoadTaskName,
+      () => panel.SaveMap(
+        ModTestScenario.SaveName,
+        Hash128.Empty,
+        null,
+        AssetDatabase.user,
+        SaveHelpers.GetAssetDataPath<MapMetadata>(AssetDatabase.user, ModTestScenario.SaveName),
+        true,
+        map.SetResult
+      ),
+      1
+    );
+
+    return await this.Within(map.Task, "The map is not saved.");
+  }
+
+  /// <summary>
+  /// Saves the city as the game's exit backup does, with no preview, and returns it.
+  /// </summary>
+  protected async Task<SaveGameMetadata> SaveCity() {
+    this.RecordSave();
+
+    var saved = new TaskCompletionSource<bool>();
+    var info = this.World.GetExistingSystemManaged<MenuUISystem>().GetSaveInfo(false);
+
+    // Awaited through the completion source, which the save's own task sets.
+    _ = TaskManager.instance.EnqueueTask(
+      SaveHelpers.kSaveLoadTaskName,
+      async () => saved.SetResult(
+        await GameManager.instance.Save(
+          ModTestScenario.SaveName,
+          info,
+          AssetDatabase.user,
+          (ScreenCaptureHelper.AsyncRequest?) null
+        )
+      ),
+      1
+    );
+
+    if (!await this.Within(saved.Task, "The city save did not end.")) {
+      throw new TestScenarioException("The city save failed.");
+    }
+
+    return AssetDatabase.user.GetAssets(default(SearchFilter<SaveGameMetadata>))
+        .FirstOrDefault(static save => save.name == ModTestScenario.SaveName) ??
+      throw new TestScenarioException("The saved city is not found.");
   }
 
   /// <summary>
@@ -151,6 +266,42 @@ internal abstract class ModTestScenario : TestScenario {
       : Task.FromException(
         new TestScenarioException($"{this.failedChecks} checks failed, see the lines above.")
       );
+
+  /// <summary>
+  /// Records, at the scenario's first save, the save the main menu's Continue loads, which a city
+  /// save takes over.
+  /// </summary>
+  private void RecordSave() {
+    if (this.hasSaved) {
+      return;
+    }
+
+    this.hasSaved = true;
+    this.userLastSave = GameManager.instance.settings.userState.lastSaveGameMetadata;
+  }
+
+  /// <summary>
+  /// Deletes the map and the city the scenario saved, as the game deletes a save it overwrites.
+  /// </summary>
+  private static void DeleteSaves() {
+    foreach (var path in (AssetDataPath[]) [
+        SaveHelpers.GetAssetDataPath<MapMetadata>(AssetDatabase.user, ModTestScenario.SaveName),
+        SaveHelpers.GetAssetDataPath<SaveGameMetadata>(AssetDatabase.user, ModTestScenario.SaveName)
+      ]) {
+      if (AssetDatabase.user.Exists<PackageAsset>(path, out var package)) {
+        AssetDatabase.user.DeleteAsset(package);
+      }
+    }
+  }
+
+  /// <summary>
+  /// A task's result, or the test's end when the task takes longer than a save may.
+  /// </summary>
+  private async Task<T> Within<T>(Task<T> task, string failure) {
+    await this.WaitUntil(() => task.IsCompleted, ModTestScenario.MostSaveFrames);
+
+    return task.IsCompleted ? await task : throw new TestScenarioException(failure);
+  }
 
   /// <summary>
   /// Whether the run goes on to another scenario after this one: the runner runs, in the order of

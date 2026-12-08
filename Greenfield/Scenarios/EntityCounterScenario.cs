@@ -1,6 +1,8 @@
 using System;
 using System.Threading.Tasks;
+using Colossal.Serialization.Entities;
 using Colossal.TestFramework;
+using Game;
 using Game.Simulation;
 using Greenfield.Systems;
 using JetBrains.Annotations;
@@ -10,7 +12,8 @@ namespace Greenfield.Scenarios;
 /// <summary>
 /// Starts a new city on Archipelago and checks what <see cref="EntityCounterSystem"/> computes: the
 /// count of each kind of entity, against the count of the same query on the main thread, and the
-/// simulation date, against the starting year the scenario sets.
+/// simulation date, against the starting year the scenario sets; then counts again in the city
+/// saved and loaded back.
 /// </summary>
 [TestDescriptor(
   $"{nameof(Greenfield)}: Entity counter",
@@ -42,8 +45,7 @@ internal sealed class EntityCounterScenario : ModTestScenario {
       EntityCounterScenario.StartingYear
     );
 
-    // Paused, so no entity comes or goes between the system's count and the check's.
-    this.World.GetExistingSystemManaged<SimulationSystem>().selectedSpeed = 0f;
+    this.Pause();
   }
 
   protected override Task OnCleanup() {
@@ -57,18 +59,7 @@ internal sealed class EntityCounterScenario : ModTestScenario {
   [Test]
   [UsedImplicitly]
   private async Task CountsEachKindOfEntity() {
-    foreach (Settings.EntityKind kind in Enum.GetValues(typeof(Settings.EntityKind))) {
-      Mod.Settings.CountedEntity = kind;
-
-      // The system shows the count of the job it scheduled the frame before.
-      await this.WaitFrames(3);
-
-      var counted = this.entityCounterSystem.Count;
-      var expected = this.entityCounterSystem.GetQuery(kind).CalculateEntityCount();
-
-      this.Check(counted == expected, $"{kind}: counted {counted}, the query holds {expected}");
-    }
-
+    await this.CheckEachKind();
     await this.Finish();
   }
 
@@ -83,5 +74,39 @@ internal sealed class EntityCounterScenario : ModTestScenario {
     );
 
     return this.Finish();
+  }
+
+  [Test]
+  [UsedImplicitly]
+  private async Task CountsAgainInTheCitySavedAndLoaded() {
+    var city = await this.SaveCity();
+
+    await this.Load(GameMode.Game, Purpose.LoadGame, city.id);
+
+    this.Pause();
+
+    await this.CheckEachKind();
+    await this.Finish();
+  }
+
+  /// <summary>
+  /// Pauses the simulation, so that no entity comes or goes between the system's count and the
+  /// check's.
+  /// </summary>
+  private void Pause() =>
+    this.World.GetExistingSystemManaged<SimulationSystem>().selectedSpeed = 0f;
+
+  private async Task CheckEachKind() {
+    foreach (Settings.EntityKind kind in Enum.GetValues(typeof(Settings.EntityKind))) {
+      Mod.Settings.CountedEntity = kind;
+
+      // The system shows the count of the job it scheduled the frame before.
+      await this.WaitFrames(3);
+
+      var counted = this.entityCounterSystem.Count;
+      var expected = this.entityCounterSystem.GetQuery(kind).CalculateEntityCount();
+
+      this.Check(counted == expected, $"{kind}: counted {counted}, the query holds {expected}");
+    }
   }
 }

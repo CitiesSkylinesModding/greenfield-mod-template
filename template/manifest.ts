@@ -433,7 +433,9 @@ const gameTests: Part = {
   edits: [
     {
       file: CSPROJ,
-      find: '    <Reference Include="Colossal.TestFramework">\n      <Private>false</Private>\n    </Reference>\n',
+      find:
+        '    <Reference Include="Colossal.TestFramework">\n      <Private>false</Private>\n    </Reference>\n' +
+        '    <Reference Include="Colossal.AssetPipeline">\n      <Private>false</Private>\n    </Reference>\n',
       replace: ''
     },
     {
@@ -502,6 +504,7 @@ const gameTests: Part = {
   ],
   traces: [
     'TestFramework',
+    'AssetPipeline',
     'gfd-game-testing',
     'ScenarioRegistry',
     'TestScenarios.log',
