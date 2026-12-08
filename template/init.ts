@@ -460,10 +460,14 @@ function readCommits(
   const isRoot = git(root, ['rev-list', '--parents', '-n', '1', 'HEAD']).split(' ').length == 1;
 
   if (isRoot && !isShallow) {
+    // The tree ref is quoted: PowerShell reads an unquoted {tree} as a script block, as pwsh shows.
     throw new InitError(
       `HEAD is the first commit of a history of its own, not a template commit. Pass the ` +
         `template commit you started from as --template-commit (\`git ls-remote ` +
-        `${TEMPLATE_REPOSITORY} HEAD\` gives the latest).`
+        `${TEMPLATE_REPOSITORY} HEAD\` gives the latest). In a repository made with GitHub's ` +
+        `"Use this template", it is the commit with HEAD's tree: \`git fetch ` +
+        `${TEMPLATE_REPOSITORY}\`, then \`git log --format="%H %T" FETCH_HEAD\` lists each ` +
+        `commit with its tree, and \`git rev-parse "HEAD^{tree}"\` gives HEAD's.`
     );
   }
 

@@ -117,12 +117,15 @@ This commit turns it into the mod.
 1. `bunx lefthook install`, so the git hooks check this commit and every later one.
 2. Show the user `git status --short` and the commit message, `feat: start <display name> from Greenfield Mod Template`, and ask whether to commit.
 3. On their yes, `git add --all`, then `git commit -m "<message>"`. A hook that fails is fixed, and the commit tried again.
+4. Push to the mod's GitHub repository, asking first. Where `origin` still points at the template repository (init run by hand on a clone), rename it first: `git remote rename origin template`.
+   - Where `origin` is the mod's repository (one made with "Use this template"): `git push -u origin HEAD`.
+   - Otherwise, create it with `gh repo create <owner>/<name> --public --source . --remote origin --push` (`--private` for a private one), its owner and name read from the `<ExternalLink Type="github" … />` in `Greenfield/Properties/PublishConfiguration.xml`, which only a public repository has; where it has none, ask the owner, the name, and whether it is public.
+   - Where `gh` is missing or logged out (`gh auth status`), give the commands instead: create an empty repository on <https://github.com/new>, then `git remote add origin <url>` and `git push -u origin HEAD`.
+5. Run the `cs2-modding-setup` skill, on the user's go-ahead. The mod depends on it: it makes the decompile of the game and the readable copy of its UI bundle that `AGENTS.md` sends agents to, and the debug launch options and ports its end-to-end contract relies on. Say that it runs again after every game update, which the `gfd-game-update` skill does. Present it as required, whichever of its pieces is already in place. Where the user defers it, since the decompile takes a while, say that agents work blind on the game until it has run.
 
 Close with what comes next, in bullets:
 
-- Create the mod's own repository and push to it: `git remote add origin <url>`, then `git push -u origin HEAD`.
-- The `cs2-modding-setup` skill, which sets up what an agent reads and drives the game with: a decompile of the game, a readable copy of its UI bundle, and the debug launch options and ports `AGENTS.md`'s end-to-end contract relies on. Offer to run it now.
 - The commands of `README.md`'s Commands section, for everyday work.
 - Later template improvements: the template's update skill brings them in, run from a clone of the template; the template's README says how.
 
-**Done when** the user declined the commit, or the commit holds the mod and `git status` is clean.
+**Done when** the user declined the commit, or the commit holds the mod and `git status` is clean; the push is done or declined; and `cs2-modding-setup` has run or the user deferred it.

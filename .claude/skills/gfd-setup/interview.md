@@ -38,7 +38,7 @@ One screen, four answers, each with your proposal from the description:
 
 ## 5. Fast path
 
-Offer to take every default from here and jump to the summary, listing what that means: CalVer versioning, the `MIT` licence, each part as step 1 recommends, the skills and rules where this agent loads them (step 9), the short description from step 1, no forum or GitHub link yet, and a fresh git history.
+Offer to take every default from here and jump to the summary, listing what that means: CalVer versioning, the `MIT` licence, each part as step 1 recommends, the skills and rules where this agent loads them (step 9), the short description from step 1, no forum or GitHub link yet, and a fresh git history; a repository made with "Use this template" keeps GitHub's history instead, and takes its own page as the GitHub link (step 11).
 Every choice stays editable at the summary.
 
 **Done when** the user chose the fast path (go to step 11) or the full walk (go to step 6).
@@ -90,7 +90,7 @@ The Paradox Mods page the mod is published on:
 
 - **Short description** (`--description`): one line, shown on Paradox Mods and at the top of the README. Propose it from step 1.
 - **Forum link** (`--forum-link`): the mod's thread on the Paradox forums, where players report bugs. Nudge: one can be created now, or added later in `Properties/PublishConfiguration.xml`.
-- **GitHub URL** (`--github-url`): the repository's page, linked from the mod page. Nudge the same way.
+- **GitHub URL** (`--github-url`): the mod's repository page, linked from the mod page. Where `origin` is already the mod's GitHub repository (a repository made with "Use this template", step 11), take its page. Otherwise offer to create one at step 14: ask the owner (the user's account or an organisation), the name (recommend the mod ID), and whether it is public; its URL is `https://github.com/<owner>/<name>`. A private repository takes no link, since players would land on a 404: say so in a line.
 
 **Done when** the description is set, and each link is given or left for later.
 
@@ -105,15 +105,18 @@ Add the git history, defaulting to a fresh one:
 
 Where the repository has no `.git` (a downloaded archive), the history is fresh.
 
+Where `origin` is not the template repository, it may be the mod's own repository, made with GitHub's "Use this template": GitHub copies a template commit into a first commit of its own, the same tree under another hash. Spot it before the summary: `git fetch https://github.com/CitiesSkylinesModding/greenfield-mod-template`; the history's root commit (`git rev-list --max-parents=0 HEAD`) is no ancestor of `FETCH_HEAD` (`git merge-base --is-ancestor`), and the template commit is the commit of `git log --format='%H %T' FETCH_HEAD` whose tree is the root commit's (`git rev-parse "<root>^{tree}"`). Then the history is GitHub's, with no fresh or kept question: that root commit already holds the template unmodified, and `origin` stays the mod's. Where no tree matches, ask the user which template commit they started from.
+
 Ask the user to confirm, or name what to change. A fresh history over a clone deletes the template's `.git`: say so in the confirmation.
 
 On their yes:
 
-1. **Commit the template unmodified**, so the mod's history keeps a copy of every part it prunes. In a clone, note the template commit first, `git rev-parse HEAD`, kept for `--template-commit`. Init refuses a tree with uncommitted changes: where `git status --porcelain` lists any, with the user's go-ahead, commit them for a kept history, and pass the noted commit as `--template-commit`; for a fresh history, move them out of the repository and reapply them after init, so the template commit holds the template alone.
+1. **Commit the template unmodified**, so the mod's history keeps a copy of every part it prunes. In a clone, note the template commit first, `git rev-parse HEAD`, kept for `--template-commit`. Where the `csmodding` marketplace in `.claude/settings.json` lost its `"autoUpdate": true`, put it back (in a clone where that is the file's one change, `git checkout -- .claude/settings.json`), and tell the user in a line: Claude Code drops the flag when a marketplace the repository declares is added again. Init refuses a tree with uncommitted changes: where `git status --porcelain` lists any, with the user's go-ahead, commit them for a kept history, and pass the noted commit as `--template-commit`; for a fresh history, move them out of the repository and reapply them after init, so the template commit holds the template alone.
    - Kept history: the clone's HEAD is that commit, or its parent where the user's changes were committed. `git remote rename origin template`.
    - Fresh history over a clone: delete `.git`; then `git init`, `git add --all`, `git commit -m "chore: start from Greenfield Mod Template"`.
+   - GitHub's history: keep `.git` and `origin` as they are; the template commit is the tree-matched one, passed as `--template-commit`. User commits on top of GitHub's are handled as for a kept history.
    - An archive: the template commit is the latest, `git ls-remote https://github.com/CitiesSkylinesModding/greenfield-mod-template HEAD`; tell the user, and use theirs where they downloaded an older one. Where that command fails (offline, the repository unreachable), ask the user for the commit, from the repository's page. Then `git init`, `git add --all`, `git commit -m "chore: start from Greenfield Mod Template"`.
-2. **Run init** with the flags, quoting every value holding a space, `--template-commit <sha>` included for a fresh history, an archive, or a kept history with the user's commit on top:
+2. **Run init** with the flags, quoting every value holding a space, `--template-commit <sha>` included for a fresh history, GitHub's, an archive, or a kept history with the user's commit on top:
 
    ```
    mise init --id CityPulse --name "City Pulse" --author "Jane Doe" --description "Shows what the city is doing." --no-float64

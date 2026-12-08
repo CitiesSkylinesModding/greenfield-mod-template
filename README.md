@@ -46,7 +46,7 @@ The setup checks all of this and tells you what is missing.
 
 ### With an agent (recommended)
 
-1. Get the template: clone it or download it as an archive.
+1. Get the template: clone it, download it as an archive, or create your mod's repository from it with GitHub's "Use this template" button and clone that.
 
    ```sh
    git clone https://github.com/CitiesSkylinesModding/greenfield-mod-template MyMod
@@ -78,7 +78,9 @@ Init deletes a declined part entirely, but the mod's history starts with a commi
 `mise init -- --help` lists the flags: the mod's ID, name, author and description, and options for the versioning scheme, the agent directory, the Paradox Mods links, Crowdin, the template commit, and one switch per part to leave out.
 
 1. Commit the template unmodified: init records the commit the mod starts from, and refuses uncommitted changes.
-   A clone keeping the template's history already has that commit. To start a history of your own instead:
+   A clone keeping the template's history already has that commit.
+   So does a repository made with "Use this template", under a hash of GitHub's. To find it, get your first commit's tree with `git rev-parse "HEAD^{tree}"` before you commit anything else, run `git fetch https://github.com/CitiesSkylinesModding/greenfield-mod-template` then `git log --format="%H %T" FETCH_HEAD`, and pass the commit listed with that tree to init as `--template-commit`.
+   To start a history of your own instead:
    1. Note the template commit: `git rev-parse HEAD` in a clone, before deleting its `.git`; `git ls-remote https://github.com/CitiesSkylinesModding/greenfield-mod-template HEAD` for a download, which gives the latest commit: for an older download, use the commit it was taken from.
    2. `git init`, then commit the template unmodified.
    3. Pass the noted commit to init as `--template-commit`.
