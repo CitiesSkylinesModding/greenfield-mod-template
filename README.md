@@ -197,6 +197,7 @@ The csproj reads `CSII_TOOLPATH` from the Windows user scope, where the toolchai
 `AGENTS.md` sets a contract that lets one agent build a feature and check it in the running game:
 
 - Every C# action has a Debug-only entry point the agent can call from the game's debugger.
+- UI state that no button or binding reaches has a Debug-only entry point too, which the agent or an in-game scenario can call.
 - Every interactive UI element has a stable class the agent can select.
 - Every UI ↔ C# path is a named binding.
 

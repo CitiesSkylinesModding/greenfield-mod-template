@@ -43,6 +43,12 @@ internal abstract class ModTestScenario : TestScenario {
   protected const int SettleFrames = 10;
 
   /// <summary>
+  /// The frames <see cref="RunScript"/> waits for the view to run a script and the game to read
+  /// what it changed.
+  /// </summary>
+  private const int ScriptFrames = 5;
+
+  /// <summary>
   /// The most frames <see cref="EndLoad"/> waits for a load to end after it returned.
   /// </summary>
   private const int MostLoadEndFrames = 60;
@@ -224,6 +230,16 @@ internal abstract class ModTestScenario : TestScenario {
     );
 
     await this.WaitFrames(ModTestScenario.SettleFrames);
+  }
+
+  /// <summary>
+  /// Runs a script in the UI's view, a UI Debug entry point's call for one, then waits for it to
+  /// take effect.
+  /// </summary>
+  protected async Task RunScript(string script) {
+    GameManager.instance.userInterface.view.View.ExecuteScript(script);
+
+    await this.WaitFrames(ModTestScenario.ScriptFrames);
   }
 
   /// <summary>

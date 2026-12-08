@@ -1,10 +1,20 @@
 import { LocalizedDate, LocalizedNumber } from 'cs2/l10n';
 import { Panel, PanelSection, PanelSectionRow } from 'cs2/ui';
 import type { ReactElement } from 'react';
-import { useTranslate } from '../utils';
+import { useDebugEntryPoints, useTranslate } from '../utils';
 import * as bindings from '../utils/bindings';
 import { useIsEntityCounterPanelOpen } from './use-entity-counter-panel';
 import * as styles from './entity-counter-panel.module.scss';
+
+declare global {
+  interface GreenfieldDebug {
+    /**
+     * Sets the entity counter panel open or closed, where its button and its key binding only
+     * toggle it. Defined for the whole game.
+     */
+    readonly setEntityCounterPanelOpen?: (isOpen: boolean) => void;
+  }
+}
 
 /**
  * The entity counter panel: the count of what the settings select, and the simulation date.
@@ -14,6 +24,8 @@ export function EntityCounterPanel(): ReactElement | null {
   const [isOpen, setIsOpen] = useIsEntityCounterPanelOpen();
 
   bindings.entityCounterToggleInputAction.useInputPress(() => setIsOpen(open => !open));
+
+  useDebugEntryPoints(() => ({ setEntityCounterPanelOpen: setIsOpen }), [setIsOpen]);
 
   return isOpen ? <EntityCounterPanelContent onClose={() => setIsOpen(false)} /> : null;
 }

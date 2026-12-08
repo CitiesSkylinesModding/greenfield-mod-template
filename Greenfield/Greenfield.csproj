@@ -140,8 +140,10 @@
           Condition="'$(SkipBuildUI)' != 'true' And '$(NeedBuild)' == 'true'">
     <!-- Not $(SolutionDir): MSBuild only defines it when the build enters through the
          solution, and sets it to the literal "*Undefined*" otherwise, which fails the Exec.
-         `dotnet publish` runs on the project, not the solution. -->
-    <Exec Command="mise build:ui" WorkingDirectory="$(MSBuildProjectDirectory)\.." />
+         `dotnet publish` runs on the project, not the solution.
+         BUILD_CONFIGURATION tells build.ts whether to build a Debug bundle. -->
+    <Exec Command="mise build:ui" WorkingDirectory="$(MSBuildProjectDirectory)\.."
+          EnvironmentVariables="BUILD_CONFIGURATION=$(Configuration)" />
   </Target>
 
   <!-- For Debug builds, compile Burst for Windows only, which shortens every iteration: the game

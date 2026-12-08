@@ -176,6 +176,7 @@ const sampleSlice: Part = {
     'Greenfield/Systems/EntityCounterSystem.cs',
     'Greenfield/Systems/EntityCounterSystem.Debug.cs',
     'Greenfield/Systems/EntityCounterUISystem.cs',
+    'Greenfield/Systems/EntityCounterUISystem.Debug.cs',
     'Greenfield/Utils/Writers/EntityCountValueWriter.cs',
     'Greenfield/Scenarios/EntityCounterScenario.cs',
     'Greenfield.Tests/Systems/EntityCounterSystemTests.cs',
@@ -280,6 +281,11 @@ const sampleSlice: Part = {
       replace: '.'
     },
     {
+      file: AGENTS_MD,
+      find: ', in the global `GreenfieldDebug` interface, as `EntityCounterPanel` does.',
+      replace: ', in the global `GreenfieldDebug` interface.'
+    },
+    {
       file: OFF_ENGINE_SKILL,
       find:
         ', as [`EntityCounterSystem.CountChunkEntities`](../../../Greenfield/Systems/EntityCounterSystem.cs) ' +
@@ -316,6 +322,11 @@ const sampleSlice: Part = {
       file: GAME_TESTING_SKILL,
       find: 'RunScenario("Greenfield: Entity counter",',
       replace: 'RunScenario("Greenfield: <name>",'
+    },
+    {
+      file: GAME_TESTING_SKILL,
+      find: ', as `EntityCounterUISystem.DebugIsEntityCountSubscribed` does.',
+      replace: '.'
     }
   ],
   traces: [/entity.?count/iu, /counted.?entit/iu, /entity.?kind/iu, 'mods menu button']
@@ -476,6 +487,16 @@ const gameTests: Part = {
     { file: AGENTS_MD, find: line('  - `Scenarios`:'), replace: '' },
     {
       file: AGENTS_MD,
+      find: "called from the gameface eval or a scenario's `RunScript`.",
+      replace: 'called from the gameface eval.'
+    },
+    {
+      file: AGENTS_MD,
+      find: 'a scenario reaches the rest through `RunScript`, with',
+      replace: 'an agent reaches the rest from the gameface eval, with'
+    },
+    {
+      file: AGENTS_MD,
       find: ' as an in-game scenario or a UI test.',
       replace: ' as a UI test.',
       when: kept => kept.has('ui-tests')
@@ -508,6 +529,7 @@ const gameTests: Part = {
     'AssetPipeline',
     'gfd-game-testing',
     'ScenarioRegistry',
+    'RunScript',
     'TestScenarios.log',
     /in-game (?:test )?scenario/iu
   ]

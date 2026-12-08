@@ -79,13 +79,14 @@ Always run the appropriate check/test commands after changes, at the end of the 
 ## Glossary
 
 - **Vanilla**: the unmodded game's own code and UI (`vanilla-modules`, `vanilla-vars.scss`).
-- **Debug entry point**: a Debug-only static member an agent calls from the unity eval to run a C# action or read its state.
+- **Debug entry point**: a Debug-only function an agent calls to run an action or read state: on the C# side a static member, called from the unity eval; on the UI side an entry on `globalThis.greenfieldDebug`, called from the gameface eval or a scenario's `RunScript`.
 
 ## End-to-end contract
 
 One agent builds a feature and verifies it in the running game, so every feature exposes what that takes:
 
 - Every C# action has a Debug entry point, `#if DEBUG` and static, callable from the unity eval, and the state it changes is readable from there too, as `EntityCounterSystem.DebugCount` is. A system's Debug entry points go in its partial `<System>.Debug.cs`, wrapped whole in `#if DEBUG`, so the system's own file holds only what ships.
+- A UI Debug entry point is only for UI-held state or behaviour that no element and no binding trigger reaches: a scenario reaches the rest through `RunScript`, with `engine.trigger(...)` or a click on the element. A component defines its entries with `useDebugEntryPoints` and declares them beside itself, in the global `GreenfieldDebug` interface, as `EntityCounterPanel` does.
 - Every interactive UI element carries a stable class from its stylesheet, which an agent or a test selects by its prefixed BEM name with the hash left out: `[class*="gfd-<block>-<element>_"]`. No test ids.
 - Every UI↔C# path is a named binding, declared in a `utils/bindings` module on the TS side and in a UI system on the C# side.
 - A behaviour of the game a feature relies on or works around, which a game update can change with no build error and no logged failure, is pinned by a test that turns red when it does, its failure message saying what to change: an off-engine test where the game's assemblies or files show the behaviour, a scenario otherwise. A check that nothing happened carries its control, the same input where it does happen. The candidates are listed before they are written, each with what turns it red and what it costs, and a `cantrips:deputy`, the session's or a fresh one, weighs each one's value against the complexity it adds, in rounds: its verdicts are applied and it judges again, until a round keeps every test as it stands.

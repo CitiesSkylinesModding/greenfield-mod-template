@@ -18,6 +18,9 @@ namespace Greenfield.Systems {
     // then.
     private EntityCounterSystem entityCounterSystem = null!;
 
+    // Set in OnCreate, as above.
+    private GetterValueBinding<EntityCount> entityCountBinding = null!;
+
     public override GameMode gameMode => GameMode.Game;
 
     protected override void OnCreate() {
@@ -26,14 +29,14 @@ namespace Greenfield.Systems {
       try {
         this.entityCounterSystem = this.World.GetOrCreateSystemManaged<EntityCounterSystem>();
 
-        this.AddUpdateBinding(
-          new GetterValueBinding<EntityCount>(
-            EntityCounterUISystem.BindingGroup,
-            "entityCount",
-            this.GetEntityCount,
-            new EntityCountValueWriter()
-          )
+        this.entityCountBinding = new GetterValueBinding<EntityCount>(
+          EntityCounterUISystem.BindingGroup,
+          "entityCount",
+          this.GetEntityCount,
+          new EntityCountValueWriter()
         );
+
+        this.AddUpdateBinding(this.entityCountBinding);
 
         this.AddBinding(
           new InputActionBinding(

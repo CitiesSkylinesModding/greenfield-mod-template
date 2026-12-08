@@ -20,6 +20,8 @@ interface Props {
 
   /**
    * Called on any crash it catches, as its fallback has then replaced what the mod rendered.
+   * A feature's hook to react to its own crash, kept with or without a caller, as is the parameter
+   * of `guardExtension` that feeds it.
    */
   readonly onCrash?: (() => void) | undefined;
 }

@@ -14,6 +14,8 @@ namespace Greenfield.Scenarios;
 /// count of each kind of entity, against the count of the same query on the main thread, and the
 /// simulation date, against the starting year the scenario sets; then counts again in the city
 /// saved and loaded back.
+/// Also opens and closes the panel through its UI Debug entry point, and checks that the UI
+/// subscribes to the count only while it is open.
 /// </summary>
 [TestDescriptor(
   $"{nameof(Greenfield)}: Entity counter",
@@ -25,6 +27,12 @@ internal sealed class EntityCounterScenario : ModTestScenario {
   /// A year no map starts in, so the date check cannot pass on the map's own starting year.
   /// </summary>
   private const int StartingYear = 2042;
+
+  /// <summary>
+  /// The most frames the UI takes to subscribe to a binding or let it go once the panel opened or
+  /// closed.
+  /// </summary>
+  private const int MostPanelFrames = 30;
 
   // Set in OnPrepare, which the runner awaits before any test: hence mutable, and null! until then.
   private EntityCounterSystem entityCounterSystem = null!;
@@ -87,6 +95,50 @@ internal sealed class EntityCounterScenario : ModTestScenario {
 
     await this.CheckEachKind();
     await this.Finish();
+  }
+
+  [Test]
+  [UsedImplicitly]
+  private async Task SubscribesToTheCountWhileThePanelIsOpen() {
+    // A scenario started in a running game can find the panel left open.
+    await this.SetPanelOpen(false);
+
+    this.Check(
+      !EntityCounterUISystem.DebugIsEntityCountSubscribed,
+      "panel closed: no UI subscriber to entityCount"
+    );
+
+    await this.SetPanelOpen(true);
+
+    this.Check(
+      EntityCounterUISystem.DebugIsEntityCountSubscribed,
+      "panel opened: a UI subscriber to entityCount (none: is the UI bundle a Debug one, and " +
+      "greenfieldDebug.setEntityCounterPanelOpen defined?)"
+    );
+
+    await this.SetPanelOpen(false);
+
+    this.Check(
+      !EntityCounterUISystem.DebugIsEntityCountSubscribed,
+      "panel closed again: no UI subscriber to entityCount"
+    );
+
+    await this.Finish();
+  }
+
+  /// <summary>
+  /// Opens or closes the entity counter panel through its UI Debug entry point, then waits for the
+  /// UI to subscribe to the count or let it go.
+  /// </summary>
+  private async Task SetPanelOpen(bool isOpen) {
+    await this.RunScript(
+      $"greenfieldDebug.setEntityCounterPanelOpen({(isOpen ? "true" : "false")});"
+    );
+
+    await this.WaitUntil(
+      () => EntityCounterUISystem.DebugIsEntityCountSubscribed == isOpen,
+      EntityCounterScenario.MostPanelFrames
+    );
   }
 
   /// <summary>
