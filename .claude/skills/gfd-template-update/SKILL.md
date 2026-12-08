@@ -34,7 +34,7 @@ Bring this repository's default branch up to date (`git pull --rebase`), then li
 git log --reverse --no-merges --format='%H %s' <templateCommit>..HEAD
 ```
 
-Where git does not know `templateCommit` (`git cat-file -e <templateCommit>^{commit}` fails), fetch the full history (`git fetch --unshallow`); where it still does not, stop and tell the user.
+Where git does not know `templateCommit` (`git cat-file -e "<templateCommit>^{commit}"` fails), fetch the full history (`git fetch --unshallow`); where it still does not, stop and tell the user.
 
 Sort each commit from its file list (`git show --stat <sha>`); one whose list leaves the sort open, a shared file among its files, applies, and step 3 reads its diff:
 
