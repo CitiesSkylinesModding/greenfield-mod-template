@@ -57,7 +57,7 @@ TypeScript, one root `tsconfig.json` covering `Greenfield/UI` and `scripts`:
 - `mise check:agents:tsc`: Only type-checks the code, optimized output.
 - `mise check:agents:oxlint`: Only lints the code, optimized output.
 - `mise fix`: Apply the auto-fixes in place (oxlint `--fix`, oxfmt, then the C# cleanup of `fix:cs`).
-- `mise fix:cs`: Format the C# code in place with jb (ReSharper) cleanupcode. There is no read-only C# formatting check; the build gates the IDE rules.
+- `mise fix:cs`: Format the C# code in place with jb (ReSharper) cleanupcode. There is no read-only C# formatting check; the build gates the IDE rules. It never re-wraps a comment: re-wrap by hand any a re-indent pushes past 100 columns.
   Run it right before each commit that touches C#, and only then, as it is slow. Files it reformats outside your change go in their own `style` commit.
 - `mise dev`: Watch and rebuild the UI (bundle and CSS module types) on change.
 - `mise test`: Run the off-engine C#, UI and scripts tests.
