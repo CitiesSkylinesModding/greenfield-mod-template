@@ -1,11 +1,11 @@
 ---
 name: gfd-translate
-description: Translate the locale keys a change added, reworded or removed into the mod's other 11 locales. Use whenever en-US.json changes, when a locale file lacks keys the source holds, or when a Crowdin pull or push is wanted.
+description: Translate the locale keys a change added, reworded or removed into every other locale of the mod. Use whenever en-US.json changes, when a locale file lacks keys the source holds, or when a Crowdin pull or push is wanted.
 ---
 
 # Translating the mod's strings
 
-Every change to [`en-US.json`](../../../Greenfield/Locales/en-US.json) reaches the other 11 locale files of [`Locales/`](../../../Greenfield/Locales) in the same change: a key added or reworded is translated, a key removed is removed.
+Every change to [`en-US.json`](../../../Greenfield/Locales/en-US.json) reaches every other locale file of [`Locales/`](../../../Greenfield/Locales) in the same change: a key added or reworded is translated, a key removed is removed.
 The files are flat JSON, keyed `Greenfield.<Area>.<KEY>` for the mod's own strings and in the game's formats for its settings (`Options.OPTION[…]`), which the `Get…LocaleID` methods of the decompile's `Game.Modding.ModSetting` build; a `{KEY=…}` reference is replaced by that key's string when `LocaleLoader` loads the file.
 
 **Crowdin** is set up when `CROWDIN_PROJECT_ID` in `mise.toml`'s `[env]` holds a project ID: volunteers then translate on Crowdin, and steps 2 and 7 apply. Without it, skip them.
@@ -85,14 +85,7 @@ Done when each moderator reports no open disagreement, and the step 4 check stil
 
 ## 6. Preview in the game
 
-Where a string's room is in doubt (a button, a header, a narrow panel), see it in the running game before the next build: push it into the live dictionary through the unity-devtools `eval` tool, then raise the change event the UI listens to.
-
-```
-var lm = Game.SceneFlow.GameManager.instance.localizationManager; lm.activeDictionary.Add("<key>", "<value>", false); typeof(Colossal.Localization.LocalizationManager).GetMethod("NotifyActiveDictionaryChanged", (System.Reflection.BindingFlags)36).Invoke(lm, null)
-```
-
-It holds until the game restarts; the locale file stays the source.
-`lm.SetActiveLocale("<locale>")` shows another language.
+Where a translation's room is in doubt (a button, a header, a narrow panel), see it in the running game through the live preview of `AGENTS.md`, after `lm.SetActiveLocale("<locale>")`: each switch to a locale other than en-US rebuilds its dictionary from the files, so a translation previewed there is gone once the game leaves it.
 
 ## 7. The push (Crowdin)
 
