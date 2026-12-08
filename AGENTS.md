@@ -96,6 +96,15 @@ The `cs2-dev` tools restart the game and read its logs, `mod` set to `Greenfield
 The mod logs to `Logs/Greenfield.log` in the game's user data folder, and `mise build` deploys it to `Greenfield/` in the local Mods folder.
 When the game's debugger port (unity) or its UI debugging port (gameface) is unavailable, the `cs2-modding-setup` skill sets them up.
 
+## Save safety
+
+A save outlives the mod: what the mod writes into one stays harmless with the mod removed, and readable by every later release.
+
+- **Removal**: with the mod removed, a save it wrote loads with no error dialog, the objects it laid stay as they were, and its own components drop out silently.
+- **Format**: every serialized type of the mod writes its format version first, the game versioning no mod data, and reads every version a release has written.
+- **Identity**: a save names a serialized type by its assembly-qualified name. Once released, its namespace, name and assembly stay fixed; a rename carries `[FormerlySerializedAs]` with the old name.
+- **Proof**: a change to a serialized type, or to the entities a save keeps, is done when the running game has shown both loads: a save written with the mod, loaded without it, and a save written by the previous release, loaded by the new build.
+
 ## Guidelines
 
 - Build UI from the game's own components and chrome: the `cs2/ui` exports, and the components and class modules the game does not export, reached through `utils/vanilla-modules.ts` with a typed stub under `vanilla-modules` added on demand (its module path from the `cs2-modding-ui` skill). Write custom SCSS only for what vanilla cannot express, so the mod looks native and follows the game's restyles.
@@ -131,6 +140,7 @@ Never:
 Ask first before:
 
 - Changing the bindings wire format shared with the UI.
+- Changing what a released version writes into a save.
 - Running `mise l10n:push --push`. It writes to the shared Crowdin project, and the approvals it adds stamp a proofreading verdict volunteer translators see and cannot easily undo. Preview first, and keep `--base` to the commits you wrote: a base reaching back across a pull commit pushes volunteers' translations as though they were yours.
 - Running `mise publish` or `mise publish:page`: both write to the live Paradox Mods page every player sees.
 

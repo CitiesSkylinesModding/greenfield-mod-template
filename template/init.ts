@@ -851,7 +851,7 @@ function writeModFields(
       /`<year>\.<feature>\.<patch>`, read off the last tag:\n\n[\s\S]*?\n\n/u,
       '`<major>.<minor>.<patch>`, read off the last tag, never with a pre-release suffix: the game parses the version as a `System.Version`.\n' +
         '\n' +
-        '- Some change breaks what players rely on (a feature removed, settings or saved data no longer read) → major + 1, minor and patch 0.\n' +
+        '- Some change breaks what players rely on (a feature removed, settings or saved data no longer read, a save format an older release cannot read) → major + 1, minor and patch 0.\n' +
         '- Some change in the log is a new capability the player can see → minor + 1, patch 0.\n' +
         '- Fixes, translations and internals only → patch + 1.\n' +
         '\n'
