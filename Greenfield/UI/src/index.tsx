@@ -1,36 +1,35 @@
+// The bundle's entry, which loads the app inside a guard.
+// The game's mod loader swallows a module that throws while it evaluates, and the mod's whole UI
+// vanishes without a trace: a throw at module scope anywhere in the app is reported here instead.
+// So this module imports the error reporting alone statically, and the app through a synchronous
+// `require`, which the bundler lowers to a lazy init evaluated inside the `try`, in the same file.
 import type { ModRegistrar } from 'cs2/modding';
-import { register as registerEntityCounter } from './entity-counter';
-import { iconsole } from './iconsole';
-import { logError } from './utils';
+import type * as app from './app';
+import { installErrorListeners, logError } from './utils/error-reporting';
 
-/**
- * The features registering on the game's UI, each on its own: one that throws is reported and
- * skipped, and the others still register.
- */
-const registrars: readonly ModRegistrar[] = [registerEntityCounter];
+installErrorListeners();
 
-const register: ModRegistrar = moduleRegistry => {
-  // The game calls every mod's registrar in one loop with no try/catch, so a throw here would also
-  // keep every mod after this one from registering.
-  let failed = false;
-
-  for (const registrar of registrars) {
-    try {
-      registrar(moduleRegistry);
-    } catch (error) {
-      failed = true;
-
-      logError(error, true);
-    }
-  }
-
-  if (!failed) {
-    iconsole.info(`Greenfield: Registered all modules.`);
-  }
-};
+const register = loadApp();
 
 // noinspection JSUnusedGlobalSymbols
 export const hasCSS = true;
 
 // oxlint-disable-next-line import/no-default-export - the game mod loader requires a default export
 export default register;
+
+/**
+ * Loads the app and returns its registrar, or, should the app throw while it loads, reports it as
+ * fatal, the mod's whole UI being gone, and returns a registrar that does nothing.
+ */
+function loadApp(): ModRegistrar {
+  try {
+    // oxlint-disable-next-line typescript/no-require-imports, typescript/no-var-requires, node/global-require, unicorn/prefer-module - a static import would evaluate the app outside the guard.
+    return (require('./app') as typeof app).register;
+  } catch (error) {
+    logError(error, true);
+
+    return () => {
+      // Nothing of the app loaded to register.
+    };
+  }
+}

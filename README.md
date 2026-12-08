@@ -24,7 +24,7 @@ https://github.com/user-attachments/assets/94ce3af0-f23e-4fea-bf89-7c48d2f9f20c
 
 ## 📦 What you get
 
-- **A mod bootstrap that handles the usual failures.** Fatal errors are caught and shown to the player in their language, a settings string stored as null gets its default back instead of breaking the whole options page, and JavaScript errors from the UI reach the game's error dialog.
+- **A mod bootstrap that handles the usual failures.** Fatal errors are caught and shown to the player in their language, a settings string stored as null gets its default back instead of breaking the whole options page, and JavaScript errors from the UI reach the game's error dialog, even one thrown while the UI loads. A component that crashes disappears, and the rest of the game's UI keeps working.
 - **Typed C# ↔ UI bindings**, one module per binding group. They are created lazily, so importing a component never touches the game's UI engine.
 - **UI built from the game's own components**, including ones the game does not export. The mod looks native, and a game update that moves a component degrades the UI instead of breaking it.
 - **Three test layers:** C# tests off-engine (on plain .NET, without the game), UI tests against the game's real UI bundle, and in-game scenarios run by the game's own test framework.
@@ -218,7 +218,7 @@ The setup can leave it out; to delete it later, remove these files:
 - `<Mod>.Tests/Systems/EntityCounterSystemTests.cs` and `<Mod>.Tests/Utils/Writers/EntityCountValueWriterTests.cs`
 - `<Mod>/UI/src/entity-counter/` and `<Mod>/UI/src/utils/bindings/entity-counter.ts`
 
-Then this search lists every line left to edit, in `Mod.cs`, `Settings.cs`, the binding modules, `UI/src/index.tsx`, the locale files, `AGENTS.md` and the skills:
+Then this search lists every line left to edit, in `Mod.cs`, `Settings.cs`, the binding modules, `UI/src/app.tsx`, the locale files, `AGENTS.md` and the skills:
 
 ```sh
 git grep -inE "entity.?count|counted.?entit|entity.?kind|mods menu button"

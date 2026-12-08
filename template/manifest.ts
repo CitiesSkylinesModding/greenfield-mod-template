@@ -264,12 +264,12 @@ const sampleSlice: Part = {
       replace: ''
     },
     {
-      file: 'Greenfield/UI/src/index.tsx',
+      file: 'Greenfield/UI/src/app.tsx',
       find: "import { register as registerEntityCounter } from './entity-counter';\n",
       replace: ''
     },
     {
-      file: 'Greenfield/UI/src/index.tsx',
+      file: 'Greenfield/UI/src/app.tsx',
       find: 'const registrars: readonly ModRegistrar[] = [registerEntityCounter];',
       replace: 'const registrars: readonly ModRegistrar[] = [];'
     },
@@ -326,7 +326,13 @@ const uiTests: Part = {
   title: 'UI tests',
   files: [
     'Greenfield/UI/src/testing',
+    'Greenfield/UI/build.test.ts',
+    'Greenfield/UI/load-bundle-fixture.ts',
+    'Greenfield/UI/src/components/guard-extension.test.tsx',
+    'Greenfield/UI/src/components/mod-error-boundary.test.tsx',
     'Greenfield/UI/src/components/tooltip.test.tsx',
+    'Greenfield/UI/src/utils/error-reporting.test.ts',
+    'Greenfield/UI/src/utils/vanilla-modules.test.ts',
     'Greenfield/UI/src/entity-counter/entity-counter.test.tsx',
     '.claude/skills/gfd-ui-testing'
   ],
@@ -382,6 +388,11 @@ const uiTests: Part = {
       replace: ''
     },
     {
+      file: GAME_UPDATE_SKILL,
+      find: '`vanilla-modules.test.ts` fails on a missing module or export, and ',
+      replace: ''
+    },
+    {
       file: BUNFIG_TOML,
       find: /\n(?:#.*\n)*\[test\]\npreload = .*\n/u,
       replace: ''
@@ -394,7 +405,16 @@ const uiTests: Part = {
     'testing-library',
     'gfd-ui-testing',
     'UI test',
-    'UI harness'
+    'UI harness',
+    'vanilla-modules.test',
+    'error-reporting.test',
+    'guard-extension.test',
+    'mod-error-boundary.test',
+    'build.test',
+    'load-bundle-fixture',
+    'captureExtension',
+    'makeError',
+    'getLoggedErrors'
   ]
 };
 

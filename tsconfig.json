@@ -4,7 +4,7 @@
     "oxlint.config.ts",
     "scripts/**/*",
     "template/**/*",
-    "Greenfield/UI/build.ts",
+    "Greenfield/UI/*.ts",
     "Greenfield/UI/src/**/*",
     "Greenfield/UI/cs2-types"
   ],
