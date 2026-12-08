@@ -513,6 +513,14 @@ dotnet_naming_rule.type_members_rule.symbols = type_members
 dotnet_naming_rule.type_members_rule.style = pascal_case
 dotnet_naming_rule.type_members_rule.severity = suggestion
 
+# System and job files, and their partials, take a block namespace: when a file declares a
+# file-scoped namespace, Unity's Entities source generators write their part of its types with no
+# namespace at all, and that empty global type shadows the real one (CS0311 or CS1061 where the mod
+# registers the system).
+# No slash after `**`: Roslyn's `**/` matches no file at the project's root, where jb's does.
+[Greenfield/**{System,System.*,Job,Job.*}.cs]
+csharp_style_namespace_declarations = block_scoped:warning
+
 # Generated build output is not our code: exempt obj/ from analysis.
 [**/obj/**]
 generated_code = true
