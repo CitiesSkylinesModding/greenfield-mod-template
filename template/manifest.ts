@@ -422,7 +422,12 @@ const gameTests: Part = {
   id: 'game-tests',
   flag: '--no-game-tests',
   title: 'In-game test scenarios',
-  files: ['Greenfield/Scenarios', '.claude/skills/gfd-game-testing'],
+  files: [
+    'Greenfield/Scenarios',
+    'Greenfield/Reflection/AutomationClientSystemAccessor.cs',
+    'Greenfield/Reflection/SimulationSystemAccessor.cs',
+    '.claude/skills/gfd-game-testing'
+  ],
   tasks: [],
   packages: [],
   edits: [

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Colossal;
 using Colossal.Serialization.Entities;
@@ -7,6 +8,7 @@ using Game;
 using Game.City;
 using Game.SceneFlow;
 using Game.Simulation;
+using Greenfield.Reflection;
 using JetBrains.Annotations;
 
 namespace Greenfield.Scenarios;
@@ -28,6 +30,17 @@ internal abstract class ModTestScenario : TestScenario {
   /// </summary>
   protected static readonly Hash128 Archipelago = Hash128.Parse("bf8036b291428535b986c757fda3e627");
 
+  /// <summary>
+  /// The frames a scenario waits once a load took, for the systems that update every frame, the
+  /// mod's among them, to update on it several times before a test reads what they made of it.
+  /// </summary>
+  protected const int SettleFrames = 10;
+
+  /// <summary>
+  /// The most frames <see cref="EndLoad"/> waits for a load to end after it returned.
+  /// </summary>
+  private const int MostLoadEndFrames = 60;
+
   // Counted by Check, reset before each test by ResetChecks.
   private int failedChecks;
 
@@ -43,10 +56,11 @@ internal abstract class ModTestScenario : TestScenario {
   }
 
   /// <summary>
-  /// Returns to the main menu after a scenario that loaded a city.
+  /// Returns to the main menu after a scenario that loaded a city or a map, for the next scenario
+  /// to start from; the run's last scenario leaves its scene, to look at once the run ends.
   /// </summary>
   protected override async Task OnCleanup() {
-    if (GameManager.instance.gameMode is GameMode.Game) {
+    if (GameManager.instance.gameMode.IsGameOrEditor() && this.IsFollowed()) {
       await GameManager.instance.MainMenu();
     }
   }
@@ -77,9 +91,35 @@ internal abstract class ModTestScenario : TestScenario {
       throw new TestScenarioException($"The new city on map {map} did not load.");
     }
 
-    // The load ends a few frames after it returns: the overlay goes, and the simulation takes its
-    // speed from the player's paused-after-loading setting, over any speed set before.
-    await this.WaitFrames(60);
+    await this.EndLoad();
+  }
+
+  /// <summary>
+  /// Waits for a load that returned to end, then for the systems to update a few times on what it
+  /// loaded, before a test reads it.
+  /// The load ends a few frames after it returns: the overlay goes, and the simulation takes its
+  /// speed from the player's paused-after-loading setting, over any speed set before.
+  /// </summary>
+  protected async Task EndLoad() {
+    var simulation = this.World.GetExistingSystemManaged<SimulationSystem>();
+
+    await this.WaitUntil(
+      () => !GameManager.instance.isGameLoading && !simulation.IsLoading,
+      ModTestScenario.MostLoadEndFrames
+    );
+
+    await this.WaitFrames(ModTestScenario.SettleFrames);
+  }
+
+  /// <summary>
+  /// Waits until a condition holds, checked once a frame, for at most some frames: a wait that ends
+  /// as soon as what it waits for shows, where a wait of fixed frames always takes its longest.
+  /// Only a change awaited ends one early: a check that nothing happened keeps its whole wait.
+  /// </summary>
+  protected async Task WaitUntil(Func<bool> condition, int mostFrames) {
+    for (var frames = 0; frames < mostFrames && !condition(); frames++) {
+      await this.WaitFrames(1);
+    }
   }
 
   /// <summary>
@@ -111,4 +151,23 @@ internal abstract class ModTestScenario : TestScenario {
       : Task.FromException(
         new TestScenarioException($"{this.failedChecks} checks failed, see the lines above.")
       );
+
+  /// <summary>
+  /// Whether the run goes on to another scenario after this one: the runner runs, in the order of
+  /// its list, each scenario but the Debug ones whose category its filter holds, and none without a
+  /// filter.
+  /// </summary>
+  private bool IsFollowed() {
+    var filter = AutomationClientSystemAccessor.CategoryFilter;
+    var type = this.GetType();
+
+    return filter is not Category.None &&
+      TestScenarioSystem.instance.scenarios.Values
+        .SkipWhile(scenario => scenario.test != type)
+        .Skip(1)
+        .Any(scenario =>
+          scenario.category is not Category.Debug &&
+          (scenario.category & filter) == scenario.category
+        );
+  }
 }

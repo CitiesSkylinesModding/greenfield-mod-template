@@ -32,7 +32,9 @@ Copy the shape of [`EntityCounterScenario`](../../../Greenfield/Scenarios/Entity
   The framework takes one `[TestPrepare]` method per scenario, and `ModTestScenario` holds it: what a test needs first goes at the start of the test.
 - Start a new city with `await this.StartNewCity(ModTestScenario.Archipelago, <city name>)`, which sets what a new city reads at creation, its starting year among them (the current one unless passed), and returns once the load has ended. Archipelago is in the base game; no save ships with the mod.
 - **Start every other load from the game loop**, as `StartNewCity` does: `await this.WaitFrames(2)` before `GameManager.instance.Load`. A load started from the scenario's caller, the unity eval for one, holds the main thread the load needs, and the game must be killed.
-- Put back in `OnCleanup` whatever the scenario changed that outlives it (a setting, a saved value), then return `base.OnCleanup()`, which returns to the main menu.
+  End it on `await this.EndLoad()`, as `StartNewCity` does: a load ends a few frames after it returns.
+- End a wait on its condition with `await this.WaitUntil(<condition>, <most frames>)`: a fixed `WaitFrames` takes its whole length on every run. Keep a fixed wait for a check that nothing happened, since its length is what the check proves.
+- Put back in `OnCleanup` whatever the scenario changed that outlives it (a setting, a saved value), then return `base.OnCleanup()`, which returns to the main menu when another scenario of the run follows. The run's last scenario leaves its city loaded, for the `test` tool's `keepOpen` to show.
 - [`ModTestScenario`](../../../Greenfield/Scenarios/ModTestScenario.cs) dismisses in its constructor the errors pending from before the scenario, which would abort it, and logs how many; an error of the mod's among them still fails the `test` run.
 - Report each check with `this.Check(<passed>, <what was read>)`, which logs a `[PASSED]` or `[FAILED]` line, and end each test on `this.Finish()`, which fails it when one of its checks failed: a run reports every check and not only the first.
 - Keep a check's expected values in the mod's code, beside the logic, when an off-engine test can check them too: one table that the off-engine tests and the scenario both read.
@@ -41,3 +43,5 @@ Copy the shape of [`EntityCounterScenario`](../../../Greenfield/Scenarios/Entity
 
 Every scenario carries `ScenarioRegistry.ScenarioCategory`, `1 << 20`, the `test` tool's default `category`: a bit no category of the game's uses, so the run leaves out the game's scenarios and other mods' `Category.QA` ones.
 On a change of that bit, pass the new number as `category`.
+
+Every mod made from the template shares that bit. The `test` tool also passes `--scenarioMod=<mod>`, and `ScenarioRegistry` adds no scenario to a run naming another mod; a mod not yet updated from the template still adds its own to every run.
