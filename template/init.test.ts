@@ -23,7 +23,8 @@ import {
   pruneFlags,
   type Removal,
   TEMPLATE_NAME_TAIL,
-  templateOnly
+  templateOnly,
+  UPDATE_SKILL
 } from './manifest';
 import { type CopyOptions, copyTemplate, run, templateRoot, testGit } from './template-copy';
 
@@ -98,6 +99,21 @@ describe('the CLI', () => {
   });
 });
 
+describe('the update skill', () => {
+  test('reads a procedure the template holds', async () => {
+    const procedure = 'template/update.md';
+
+    const message =
+      `Every update skill a mod holds reads \`${procedure}\` from a fresh clone of the ` +
+      `template: keep the procedure at that path for good.`;
+
+    expect(await text(templateRoot, `${UPDATE_SKILL}/SKILL.md`), message).toContain(
+      `\`${procedure}\``
+    );
+    expect(existsSync(path.join(templateRoot, procedure)), message).toBe(true);
+  });
+});
+
 describe('derivePrefix and camelCase', () => {
   test.each([
     ['HallOfFame', 'hof', 'hallOfFame'],
@@ -112,12 +128,14 @@ describe('derivePrefix and camelCase', () => {
 describe('init, everything kept', () => {
   const mod = initializedCopy([]);
 
-  test('keeps the wizard, deletes the template-only material', () => {
+  test('keeps the wizard, deletes the template-only material', async () => {
     expect(existsSync(path.join(mod.root, '.claude/skills/cp-setup/SKILL.md'))).toBe(true);
     expect(existsSync(path.join(mod.root, '.claude/skills/cp-setup/interview.md'))).toBe(false);
     expect(existsSync(path.join(mod.root, 'template'))).toBe(false);
     expect(existsSync(path.join(mod.root, 'LICENSE'))).toBe(false);
-    expect(mod.files.filter(file => file.includes('template-update'))).toEqual([]);
+    expect(await text(mod.root, '.claude/skills/cp-template-update/SKILL.md')).toStartWith(
+      '---\nname: cp-template-update\n'
+    );
   });
 
   test('leaves no template name in any path or file', async () => {
@@ -170,6 +188,13 @@ describe('init, everything kept', () => {
       '[Greenfield Mod Template](https://github.com/CitiesSkylinesModding/greenfield-mod-template)'
     );
     expect(agents).toContain('`git show <initialCommit>:<path>`');
+    expect(agents).toContain(
+      '`/cp-template-update`, run from this mod, reads it to bring in later template changes.'
+    );
+    expect(agents.slice(agents.indexOf('## Template origin')).split(/\n(?=## )/u)[0]).toEndWith(
+      'The update finds where this mod departs from the template by itself: ' +
+        'record no departure here.\n'
+    );
   });
 
   test('resets the per-mod fields', async () => {

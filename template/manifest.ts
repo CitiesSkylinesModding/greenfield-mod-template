@@ -41,12 +41,13 @@ export const AGENT_DIRECTORY = '.claude';
 export const WIZARD_SKILL = '.claude/skills/gfd-setup';
 
 /**
- * The update skill, which brings template changes into a mod from the template repository alone.
+ * The update skill, inherited by every mod: it clones the template and follows the procedure the
+ * clone holds, so the mod's copy never goes stale.
  */
 export const UPDATE_SKILL = '.claude/skills/gfd-template-update';
 
 /**
- * Where the template is published, recorded in `.template.json` for the update skill.
+ * Where the template is published, recorded in `.template.json` for the update skill to clone.
  */
 export const TEMPLATE_REPOSITORY =
   'https://github.com/CitiesSkylinesModding/greenfield-mod-template';
@@ -870,8 +871,8 @@ export const parts: readonly Part[] = [
 export const pruneFlags: readonly string[] = parts.flatMap(part => part.flag.split(' '));
 
 /**
- * The material that exists only for the template, which every mod sheds. The update skill goes if
- * present; AGENTS.md's maintenance section is replaced by init itself.
+ * The material that exists only for the template, which every mod sheds. AGENTS.md's maintenance
+ * section is replaced by init itself.
  */
 export const templateOnly: Removal = {
   files: ['template', 'LICENSE', WIZARD_INTERVIEW],
@@ -895,14 +896,8 @@ export const templateOnly: Removal = {
     'template-maintenance',
     'template:self-test',
     'test:template',
-    'gfd-template-update',
     'template/init',
     'template/manifest',
     'interview.md'
   ]
 };
-
-/**
- * Template-only files deleted when present, absent from a template checkout that predates them.
- */
-export const templateOnlyIfPresent: readonly string[] = [UPDATE_SKILL];

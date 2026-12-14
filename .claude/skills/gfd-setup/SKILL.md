@@ -126,6 +126,6 @@ This commit turns it into the mod.
 Close with what comes next, in bullets:
 
 - The commands of `README.md`'s Commands section, for everyday work.
-- Later template improvements: the template's update skill brings them in, run from a clone of the template; the template's README says how.
+- Later template improvements: `/gfd-template-update`, run from this mod, brings them in; the template's README says how.
 
 **Done when** the user declined the commit, or the commit holds the mod and `git status` is clean; the push is done or declined; and `cs2-modding-setup` has run or the user deferred it.

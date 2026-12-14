@@ -23,7 +23,6 @@ import {
   placeholders,
   type Removal,
   templateOnly,
-  templateOnlyIfPresent,
   TEMPLATE_NAME_TAIL,
   TEMPLATE_REPOSITORY,
   WIZARD_SKILL
@@ -201,10 +200,6 @@ export async function initialize(root: string, options: InitOptions): Promise<In
   }
 
   pruning.prune(templateOnly);
-
-  for (const file of templateOnlyIfPresent) {
-    pruning.deleteIfPresent(file);
-  }
 
   writeTemplateOrigin(tree);
 
@@ -567,10 +562,6 @@ class Pruning {
     }
   }
 
-  public deleteIfPresent(file: string): void {
-    this.delete(file);
-  }
-
   private delete(file: string): boolean {
     const matches = [...this.tree.keys()].filter(
       candidate => candidate == file || candidate.startsWith(`${file}/`)
@@ -724,12 +715,14 @@ function writeTemplateOrigin(tree: Map<string, string | Uint8Array>): void {
     `\n` +
     `This mod was made from [Greenfield Mod Template](${TEMPLATE_REPOSITORY}).\n` +
     `\`.template.json\` records the template commit it was made from, the parts it kept, the ` +
-    `template names it replaced, and where its skills and rules live; the update skill, run ` +
-    `from a clone of the template, reads it.\n` +
+    `template names it replaced, and where its skills and rules live; ` +
+    `\`/gfd-template-update\`, run from this mod, reads it to bring in later template changes.\n` +
     `A part this mod lacks may exist in its initial commit, \`initialCommit\` there, the template ` +
     `unmodified: \`git ls-tree -r --name-only <initialCommit>\` lists its files and ` +
     `\`git show <initialCommit>:<path>\` reads one, under the template names \`names\` maps to ` +
-    `this mod's.\n`;
+    `this mod's.\n` +
+    `The update finds where this mod departs from the template by itself: record no departure ` +
+    `here.\n`;
 
   tree.set(
     'AGENTS.md',

@@ -234,7 +234,7 @@ Three things to know while editing:
 ## 🔄 Updating a mod from the template
 
 A mod records the template commit it started from in `.template.json`.
-To bring later template improvements into it, open your agent in a full clone of this template, pulled to the latest, and run `/gfd-template-update <path to the mod>`.
+To bring later template improvements into it, run `/<prefix>-template-update` in the mod, under your mod's prefix. The skill fetches the latest template itself.
 It walks you through each template commit since, translated into your mod's names, and skips what belongs to parts you left out.
 
 ## 🤝 Contributing

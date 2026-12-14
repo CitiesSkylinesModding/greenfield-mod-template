@@ -1,6 +1,6 @@
 # Maintaining the template
 
-A mod inherits every file of this repository but `template/`, the update skill and the template's `LICENSE`.
+A mod inherits every file of this repository but `template/` and the template's `LICENSE`.
 `mise init` ([`init.ts`](init.ts)) turns a copy into a mod by applying [`manifest.ts`](manifest.ts): the placeholder names it renames, the optional parts it can prune, and the template-only material it deletes.
 The manifest is the contract between the template and every mod made from it: a change the manifest does not know about either ships template material into mods or leaves a pruned part half there.
 
@@ -14,7 +14,9 @@ The manifest is the contract between the template and every mod made from it: a 
 - **Template-only material.** Anything that exists only to build or maintain the template goes under `template/` or in `templateOnly`.
 - **The setup wizard.** Its `SKILL.md` survives init until the first run ends, so it names no optional part but through a declared edit or a branch on `.template.json`'s `parts`; its `interview.md`, which init deletes, may name them all.
 - **The licence.** The template's own `LICENSE` is template-only; the setup wizard writes the mod's.
-- **`.template.json`.** The update skill reads it from mods made long ago: add fields, keep the existing ones meaning what they meant.
+- **The update procedure.** Each mod's update skill clones the template and reads [`update.md`](update.md) there: the path is fixed for good, since every skill already shipped names it.
+- **Template-only material a mod starts to inherit.** `update.md` keeps it template-only in the commits before the change, as it does for the update skill: otherwise an older mod's update walks its earlier history against a copy the mod never had.
+- **`.template.json`.** The update procedure reads it from mods made long ago: add fields, keep the existing ones meaning what they meant.
 
 ## Dependency updates
 
