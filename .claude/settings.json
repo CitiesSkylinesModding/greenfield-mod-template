@@ -1,4 +1,18 @@
 {
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "export MISE_AUTO_INSTALL=0; $env:MISE_AUTO_INSTALL=0; mise exec bun -- bun scripts/check-template-lag.ts; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
   "enabledPlugins": {
     "cs2-modding@csmodding": true,
     "coherent-gameface@csmodding": true,

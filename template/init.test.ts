@@ -8,6 +8,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { templateOnlyPaths } from '../scripts/check-template-lag';
 import {
   camelCase,
   derivePrefix,
@@ -320,6 +321,12 @@ describe('init with the skills and rules elsewhere', () => {
     expect(await text(mod.root, '.idea/.idea.CityPulse/.idea/indexLayout.xml')).toContain(
       '<Path>agents</Path>'
     );
+  });
+
+  test(`leaves the template lag check's template-only paths as the template names them`, async () => {
+    const written: unknown = await import(path.join(mod.root, 'scripts/check-template-lag.ts'));
+
+    expect(written).toHaveProperty('templateOnlyPaths', templateOnlyPaths);
   });
 });
 

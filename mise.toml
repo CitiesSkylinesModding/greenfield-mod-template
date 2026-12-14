@@ -225,7 +225,7 @@ raw = true
 run = "bun test scripts --pass-with-no-tests"
 
 [tasks."test:template"]
-description = "Runs the tests of the template's init script (template/) with Bun, on temporary copies of the template."
+description = "Runs the template's own tests (template/) with Bun: init's, on temporary copies of the template, and the template lag check's."
 raw = true
 run = "bun test template"
 

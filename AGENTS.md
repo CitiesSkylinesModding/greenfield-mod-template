@@ -45,7 +45,7 @@ TypeScript, one root `tsconfig.json` covering `Greenfield/UI` and `scripts`:
 - `Greenfield/UI/src`: the React frontend. `utils/bindings` is the typed C#↔TS binding facade, one module per binding group; `vanilla-modules` holds typed stubs for game UI internals; `components` the shared components; `testing` the UI test harness. UI tests are colocated `*.test.ts` / `*.test.tsx` files.
 - `Greenfield/UI/cs2-types`: the game's own `cs2/*` type declarations, copied as they are. Copy them again after a game update, never edit them by hand.
 - `Greenfield.Tests`: the off-engine C# tests, with the native-call shim (`Shim`) and the float64 pass (`Float64`).
-- `scripts`: bun scripts behind mise tasks, their tests colocated.
+- `scripts`: bun scripts behind mise tasks, their tests colocated, and the template lag check a Claude Code `SessionStart` hook runs.
 - `docs/agents`: `dependency-updates.md`, the packages a sweep left behind and why; `cantrips-loop.md`, where the cantrips skills keep their specs and tickets.
 
 ## Commands
